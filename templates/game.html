@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNO Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .game-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .game-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .game-header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .info-item {
+            text-align: center;
+        }
+        
+        .info-item strong {
+            display: block;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .players-list {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .players-list h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .player-item {
+            display: inline-block;
+            margin: 5px 10px;
+            padding: 8px 15px;
+            background: white;
+            border-radius: 20px;
+            border: 2px solid #ddd;
+        }
+        
+        .player-item.ai {
+            border-color: #ff6b6b;
+            background: #fff5f5;
+        }
+        
+        .player-item.current {
+            border-color: #28a745;
+            background: #f0fff4;
+            font-weight: bold;
+        }
+        
+        .ai-badge {
+            display: inline-block;
+            margin-left: 5px;
+            padding: 2px 6px;
+            background: #ff6b6b;
+            color: white;
+            border-radius: 10px;
+            font-size: 0.8em;
+        }
+        
+        .top-card-area {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+        
+        .top-card-label {
+            color: #666;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        .card {
+            display: inline-block;
+            width: 80px;
+            height: 120px;
+            border-radius: 10px;
+            margin: 5px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            border: 3px solid #333;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+        
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+        
+        .card.playable {
+            border-color: #28a745;
+            box-shadow: 0 0 10px rgba(40, 167, 69, 0.5);
+        }
+        
+        .card.red { background: linear-gradient(135deg, #ff6b6b, #ee5a6f); }
+        .card.blue { background: linear-gradient(135deg, #4ecdc4, #44a08d); }
+        .card.green { background: linear-gradient(135deg, #95e1d3, #fce38a); color: #333; }
+        .card.yellow { background: linear-gradient(135deg, #fce38a, #f38181); color: #333; }
+        .card.wild { background: linear-gradient(135deg, #1a1a1a, #000000); }
+        
+        .card-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.2em;
+        }
+        
+        .your-hand {
+            margin-top: 30px;
+            padding: 20px;
+            background: #e9ecef;
+            border-radius: 15px;
+        }
+        
+        .your-hand h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .actions {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        button {
+            padding: 12px 30px;
+            margin: 5px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .message {
+            text-align: center;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .color-selector {
+            display: none;
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .color-selector.show {
+            display: block;
+        }
+        
+        .color-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 4px solid #333;
+            margin: 5px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .color-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .color-btn.red { background: #ff6b6b; }
+        .color-btn.blue { background: #4ecdc4; }
+        .color-btn.green { background: #95e1d3; }
+        .color-btn.yellow { background: #fce38a; }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <h1>🎴 UNO</h1>
+        </div>
+        
+        <div class="game-info">
+            <div class="info-item">
+                <strong>Current Player</strong>
+                <span id="current-player">-</span>
+            </div>
+            <div class="info-item">
+                <strong>Current Color</strong>
+                <span id="current-color">-</span>
+            </div>
+            <div class="info-item">
+                <strong>Game Status</strong>
+                <span id="game-status">-</span>
+            </div>
+        </div>
+        
+        <div class="players-list">
+            <h3>Players</h3>
+            <div id="players-list"></div>
+            <button id="add-ai-btn" onclick="addAIPlayer()" style="display: none; margin-top: 10px; padding: 8px 20px; font-size: 14px;">Add AI Player 🤖</button>
+        </div>
+        
+        <div id="game-message" class="message"></div>
+        
+        <div class="top-card-area">
+            <div class="top-card-label">Top Card</div>
+            <div id="top-card"></div>
+        </div>
+        
+        <div class="your-hand">
+            <h2>Your Hand</h2>
+            <div id="hand"></div>
+            <div class="actions">
+                <button id="draw-btn" onclick="drawCard()">Draw Card</button>
+                <button id="start-btn" onclick="startGame()" style="display: none;">Start Game</button>
+            </div>
+            <div class="color-selector" id="color-selector">
+                <p>Choose a color:</p>
+                <button class="color-btn red" onclick="selectColor('red')"></button>
+                <button class="color-btn blue" onclick="selectColor('blue')"></button>
+                <button class="color-btn green" onclick="selectColor('green')"></button>
+                <button class="color-btn yellow" onclick="selectColor('yellow')"></button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let selectedCardIndex = null;
+        let gameState = null;
+        
+        function updateGameState() {
+            fetch('/game_state')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        gameState = data.state;
+                        renderGame();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching game state:', error);
+                });
+        }
+        
+        function renderGame() {
+            if (!gameState) return;
+            
+            // Update game info
+            document.getElementById('current-player').textContent = gameState.current_player;
+            document.getElementById('current-color').textContent = gameState.current_color || '-';
+            document.getElementById('game-status').textContent = gameState.game_status;
+            
+            // Render players list
+            const playersListDiv = document.getElementById('players-list');
+            playersListDiv.innerHTML = '';
+            gameState.players.forEach(player => {
+                const playerDiv = document.createElement('div');
+                playerDiv.className = 'player-item';
+                if (gameState.ai_players && gameState.ai_players.includes(player)) {
+                    playerDiv.classList.add('ai');
+                }
+                if (player === gameState.current_player) {
+                    playerDiv.classList.add('current');
+                }
+                let playerText = player;
+                if (gameState.ai_players && gameState.ai_players.includes(player)) {
+                    playerText += ' <span class="ai-badge">AI</span>';
+                }
+                playerText += ` (${gameState.hand_sizes[player]} cards)`;
+                playerDiv.innerHTML = playerText;
+                playersListDiv.appendChild(playerDiv);
+            });
+            
+            // Show/hide add AI button
+            const addAIBtn = document.getElementById('add-ai-btn');
+            if (gameState.game_status === 'waiting' && gameState.players.length < 4) {
+                addAIBtn.style.display = 'inline-block';
+            } else {
+                addAIBtn.style.display = 'none';
+            }
+            
+            // Render top card
+            const topCardDiv = document.getElementById('top-card');
+            if (gameState.top_card) {
+                topCardDiv.innerHTML = `<div class="card ${gameState.top_card.color}">
+                    <div class="card-value">${gameState.top_card.value}</div>
+                </div>`;
+            }
+            
+            // Render hand
+            const handDiv = document.getElementById('hand');
+            handDiv.innerHTML = '';
+            gameState.your_hand.forEach((card, index) => {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = `card ${card.color}`;
+                if (gameState.is_your_turn && gameState.game_status === 'playing') {
+                    cardDiv.classList.add('playable');
+                }
+                cardDiv.innerHTML = `<div class="card-value">${card.value}</div>`;
+                if (gameState.is_your_turn && gameState.game_status === 'playing') {
+                    cardDiv.onclick = () => playCard(index);
+                }
+                handDiv.appendChild(cardDiv);
+            });
+            
+            // Update buttons
+            document.getElementById('draw-btn').disabled = !gameState.is_your_turn || gameState.game_status !== 'playing';
+            document.getElementById('start-btn').style.display = gameState.game_status === 'waiting' ? 'block' : 'none';
+            
+            // Show message
+            const messageDiv = document.getElementById('game-message');
+            if (gameState.winner) {
+                messageDiv.textContent = `🎉 ${gameState.winner} wins! 🎉`;
+                messageDiv.className = 'message success';
+            } else if (gameState.game_status === 'waiting') {
+                messageDiv.textContent = 'Waiting for players to join. Click "Start Game" when ready!';
+                messageDiv.className = 'message info';
+            } else if (!gameState.is_your_turn) {
+                const isAI = gameState.ai_players && gameState.ai_players.includes(gameState.current_player);
+                messageDiv.textContent = isAI 
+                    ? `🤖 ${gameState.current_player} (AI) is playing...`
+                    : `Waiting for ${gameState.current_player} to play...`;
+                messageDiv.className = 'message info';
+            } else {
+                messageDiv.textContent = 'Your turn!';
+                messageDiv.className = 'message info';
+            }
+        }
+        
+        function playCard(cardIndex) {
+            if (!gameState || !gameState.is_your_turn) return;
+            
+            const card = gameState.your_hand[cardIndex];
+            
+            // Check if wild card
+            if (card.color === 'wild') {
+                selectedCardIndex = cardIndex;
+                document.getElementById('color-selector').classList.add('show');
+                return;
+            }
+            
+            fetch('/play_card', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({card_index: cardIndex})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.game_over) {
+                        alert(data.message);
+                    }
+                    document.getElementById('color-selector').classList.remove('show');
+                    setTimeout(updateGameState, 500);
+                } else {
+                    alert(data.message);
+                }
+            });
+        }
+        
+        function selectColor(color) {
+            if (selectedCardIndex === null) return;
+            
+            fetch('/play_card', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    card_index: selectedCardIndex,
+                    chosen_color: color
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.game_over) {
+                        alert(data.message);
+                    }
+                    document.getElementById('color-selector').classList.remove('show');
+                    selectedCardIndex = null;
+                    setTimeout(updateGameState, 500);
+                } else {
+                    alert(data.message);
+                }
+            });
+        }
+        
+        function drawCard() {
+            if (!gameState || !gameState.is_your_turn) return;
+            
+            fetch('/draw_card', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    setTimeout(updateGameState, 500);
+                } else {
+                    alert(data.message);
+                }
+            });
+        }
+        
+        function startGame() {
+            fetch('/start_game', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    setTimeout(updateGameState, 500);
+                } else {
+                    alert(data.message);
+                }
+            });
+        }
+        
+        function addAIPlayer() {
+            fetch('/add_ai_player', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    setTimeout(updateGameState, 500);
+                } else {
+                    alert(data.message);
+                }
+            });
+        }
+        
+        // Poll for game state updates
+        setInterval(updateGameState, 2000);
+        updateGameState();
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ restaurant.name }} - Menu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .header h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .header .cuisine {
+            color: #764ba2;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .header .description {
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .menu-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+        
+        .menu-section h2 {
+            color: #667eea;
+            margin-bottom: 25px;
+            font-size: 2em;
+        }
+        
+        .menu-grid {
+            display: grid;
+            gap: 25px;
+        }
+        
+        .menu-item {
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        .menu-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+        
+        .menu-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+        
+        .menu-item-name {
+            font-size: 1.4em;
+            color: #333;
+            font-weight: bold;
+        }
+        
+        .menu-item-price {
+            font-size: 1.3em;
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .menu-item-description {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        
+        .menu-item-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .quantity-input {
+            width: 60px;
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 16px;
+        }
+        
+        .cart-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-top: 30px;
+        }
+        
+        .cart-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+        
+        .cart-item-info {
+            flex: 1;
+        }
+        
+        .cart-item-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .cart-item-details {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .cart-item-price {
+            font-weight: bold;
+            color: #667eea;
+            margin-right: 15px;
+        }
+        
+        .cart-total {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .cart-total-label {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .cart-total-price {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .empty-cart {
+            text-align: center;
+            color: #666;
+            padding: 40px;
+            font-size: 1.2em;
+        }
+        
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            background: white;
+        }
+        
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .remove-btn {
+            background: #dc3545;
+            color: white;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        
+        .remove-btn:hover {
+            background: #c82333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>{{ restaurant.name }}</h1>
+            <div class="cuisine">{{ restaurant.cuisine }} Cuisine</div>
+            <div class="description">{{ restaurant.description }}</div>
+            <div class="header-actions">
+                <a href="{{ url_for('home') }}" class="btn btn-secondary">← Back to Restaurants</a>
+                {% if cart %}
+                <a href="{{ url_for('view_cart', restaurant_id=restaurant_id) }}" class="btn btn-success">View Cart ({{ cart|length }} items)</a>
+                {% endif %}
+            </div>
+        </div>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="message {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <div class="menu-section">
+            <h2>Menu</h2>
+            <div class="menu-grid">
+                {% for item in restaurant.menu %}
+                <div class="menu-item">
+                    <div class="menu-item-header">
+                        <div class="menu-item-name">{{ item.name }}</div>
+                        <div class="menu-item-price">${{ "%.2f"|format(item.price) }}</div>
+                    </div>
+                    <div class="menu-item-description">{{ item.description }}</div>
+                    <form method="POST" action="{{ url_for('add_to_cart', restaurant_id=restaurant_id) }}" style="display: inline;">
+                        <div class="menu-item-actions">
+                            <input type="hidden" name="item_id" value="{{ item.id }}">
+                            <input type="number" name="quantity" value="1" min="1" class="quantity-input">
+                            <button type="submit" class="btn btn-primary">Add to Cart</button>
+                        </div>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        {% if cart %}
+        <div class="cart-section">
+            <h2>Your Cart</h2>
+            {% for item_id, item_data in cart.items() %}
+            <div class="cart-item">
+                <div class="cart-item-info">
+                    <div class="cart-item-name">{{ item_data.name }}</div>
+                    <div class="cart-item-details">Quantity: {{ item_data.quantity }} × ${{ "%.2f"|format(item_data.price) }}</div>
+                </div>
+                <div style="display: flex; align-items: center;">
+                    <span class="cart-item-price">${{ "%.2f"|format(item_data.price * item_data.quantity) }}</span>
+                    <form method="POST" action="{{ url_for('remove_from_cart', restaurant_id=restaurant_id, item_id=item_id) }}" style="display: inline;">
+                        <button type="submit" class="remove-btn">Remove</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+            <div class="cart-total">
+                <span class="cart-total-label">Total:</span>
+                <span class="cart-total-price">${{ "%.2f"|format(cart_total) }}</span>
+            </div>
+            <div style="margin-top: 20px;">
+                <a href="{{ url_for('checkout', restaurant_id=restaurant_id) }}" class="btn btn-success" style="width: 100%; text-align: center; display: block;">Proceed to Checkout</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
+
